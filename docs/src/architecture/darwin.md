@@ -161,7 +161,11 @@ Later switches run `sudo darwin-rebuild switch --flake .#mymac`.
 
 `eval-darwin-template` instantiates the template with only those inputs. It
 fails on any warning, on a Nix other than Lix and on an account Home Manager
-does not manage, and on a Mac it builds the toplevel.
+does not manage, and on a Mac it builds the toplevel. The one warning it does
+not count is Home Manager's release-mismatch notice, and only while Home
+Manager is on its development branch with a release older than nixpkgs'.
+That state comes with every nixpkgs release bump and names no othrys module.
+A Home Manager release branch paired with nixpkgs-unstable still fails.
 
 ## What Is Tested
 

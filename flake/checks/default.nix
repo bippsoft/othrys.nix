@@ -619,6 +619,28 @@
         inherit (inputs) nixpkgs nix-darwin;
       }).darwinConfigurations.mymac;
 
+    # A template's warnings, less Home Manager's release-mismatch notice
+    # while the mismatch is a release bump in progress. nixpkgs-unstable
+    # takes its next release number before Home Manager master does, so
+    # the notice comes with every bump and names no othrys module.
+    #
+    # The notice is dropped only while Home Manager is on its development
+    # branch and its release is older than nixpkgs'. A lock that pairs a
+    # Home Manager release branch with nixpkgs-unstable, or a Home Manager
+    # newer than its nixpkgs, still fails, since the templates follow this
+    # flake's inputs and are the one place that pairing is evaluated.
+    templateWarnings = config: let
+      inherit (inputs.nixpkgs) lib;
+      user = config.home-manager.users.${config.othrys.system.user.name} or null;
+      bumping =
+        user
+        != null
+        && !user.home.version.isReleaseBranch
+        && lib.versionOlder user.home.version.release lib.trivial.release;
+      releaseNotice = w: lib.hasInfix "Using mismatched versions" w && lib.hasInfix "Home Manager version" w;
+    in
+      builtins.filter (w: !(bumping && releaseNotice w)) config.warnings;
+
     # Files under modules/ that are not modules. Each is a plain function or
     # plain data that modules import directly, and says so in its header.
     moduleHelpers = [
@@ -1656,8 +1678,9 @@
       #
       # The shipped hash is a placeholder, and NixOS says so with its "may be
       # invalid" notice, which is the right message for a template built
-      # unedited. That one warning is expected, and any other means an othrys
-      # module objects to the template as shipped.
+      # unedited. That warning is expected, as is the release-mismatch notice
+      # templateWarnings drops, and any other means an othrys module objects
+      # to the template as shipped.
       eval-template = let
         template = templateHost.config;
         account = template.users.users.${template.othrys.system.user.name};
@@ -1669,7 +1692,7 @@
             if account.initialHashedPassword != null && account.initialHashedPassword != ""
             then "1"
             else "0";
-          warningCount = toString (builtins.length (builtins.filter (w: !inputs.nixpkgs.lib.hasInfix "password hash" w) template.warnings));
+          warningCount = toString (builtins.length (builtins.filter (w: !inputs.nixpkgs.lib.hasInfix "password hash" w) (templateWarnings template)));
         } ''
           [ -z "$passwordFile" ] || {
             echo "template: passwordFile is set to $passwordFile, but the template enables no secrets module" >&2
@@ -1688,7 +1711,8 @@
 
       # The darwin template, as darwinTemplateHost above instantiates it. On
       # a Mac its toplevel is built, and elsewhere its derivation is
-      # recorded, as for the other darwin hosts. A warning means an othrys
+      # recorded, as for the other darwin hosts. A warning other than the
+      # release-mismatch notice templateWarnings drops means an othrys
       # module objects to the template as shipped, and so does an account
       # that comes out without Home Manager or a Nix other than Lix.
       eval-darwin-template = let
@@ -1701,7 +1725,7 @@
             if pkgs.stdenv.hostPlatform.isDarwin
             then toplevel
             else "";
-          warningCount = toString (builtins.length template.warnings);
+          warningCount = toString (builtins.length (templateWarnings template));
           nixName = pkgs.lib.getName template.nix.package;
           homeManaged =
             if template.home-manager.users ? alice
