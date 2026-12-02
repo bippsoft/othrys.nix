@@ -256,8 +256,14 @@ nix.settings = {
 };
 ```
 
-Pushes are gated on `main` through `skipPush`, so pull-request branches read
-without writing. The push filter drops source archives and man pages.
+Runs on `main` push, and so do pull-request runs from `update_flake_lock_action`
+on this repository. Every other pull-request branch reads without writing.
+The workflow sets `skipPush` from one `CACHIX_SKIP_PUSH` value at the top of
+`build.yml`. The bump branch is written by `update-inputs.yml` and changes only
+`flake.lock`, while its runs build for hours since a nixpkgs move changes every
+store path. Without the push, each rerun of a bump and the first run on `main`
+after it landed repeated that build. A fork's run and a Dependabot run get no
+Cachix token, so neither can push. The push filter drops source archives and man pages.
 `extraPullNames` adds the `nix-community` and `hyprland` caches, so CI pulls
 those prebuilt closures rather than rebuilding Hyprland from source, which is
 what its deliberate refusal to follow `nixpkgs` would otherwise cost.

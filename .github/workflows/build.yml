@@ -6,6 +6,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Which runs push what they built to the othrys-nix Cachix cache. main
+# always does. A pull request does only from update_flake_lock_action on
+# this repository, the branch update-inputs.yml writes and that changes
+# flake.lock alone. A bump changes every store path, so its runs build for
+# hours with nothing cached, and without the push each rerun and the first
+# run on main after landing repeated that build. Other branches carry code
+# that has not been reviewed and push nothing. A fork's run gets no secret,
+# and neither does Dependabot's, so neither could push anyway.
+env:
+  CACHIX_SKIP_PUSH: ${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.head_ref == 'update_flake_lock_action' && github.event.pull_request.head.repo.full_name == github.repository)) }}
 # A newer push to a pull request replaces the run before it. A run on main is
 # never cancelled, since each commit there gets a group of its own. Sharing one
 # group on main would let a third push drop the run still waiting behind the
@@ -103,7 +113,7 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           extraPullNames: nix-community, hyprland
           pushFilter: '(-source$|-man$|\.tar\.gz$|\.xz$)'
-          skipPush: ${{ github.ref != 'refs/heads/main' }}
+          skipPush: ${{ env.CACHIX_SKIP_PUSH }}
         continue-on-error: true
       - name: Build core checks
         run: |
@@ -262,7 +272,7 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           extraPullNames: nix-community
           pushFilter: '(-source$|-man$|\.tar\.gz$|\.xz$)'
-          skipPush: ${{ github.ref != 'refs/heads/main' }}
+          skipPush: ${{ env.CACHIX_SKIP_PUSH }}
         continue-on-error: true
       # cachix use writes a plain substituters line and a plain
       # trusted-public-keys line to the user nix.conf, and Nix reads that file
@@ -399,7 +409,7 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           extraPullNames: nix-community, hyprland
           pushFilter: '(-source$|-man$|\.tar\.gz$|\.xz$)'
-          skipPush: ${{ github.ref != 'refs/heads/main' }}
+          skipPush: ${{ env.CACHIX_SKIP_PUSH }}
         continue-on-error: true
       - name: Build ${{ matrix.check }}
         run: |
