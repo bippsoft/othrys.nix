@@ -125,7 +125,7 @@ They are the darwin hosts `eval-darwin-host-min`, `eval-darwin-host-user`,
 `eval-dev-shells`, `agent-config`, `project-environment-launcher` and `paseo-serve`, and `darwin-enable-matrix`, which
 the darwin leg of the extended tier builds. The job also builds the `treefmt`
 check, the eight dev shells and `formatter.aarch64-darwin`. Nix turns the
-build sandbox off on macOS by default, and the job sets `sandbox = relaxed`, which sandboxes every build except one that asks for `__noChroot`, as the llm-agents build of Claude Code does on darwin. The job trusts `cache.numtide.com`, as a host with an llm-agents module does, so Claude Code arrives prebuilt. That cache holds no darwin build of Codex, so the runner compiles it, and the job takes about 90 minutes. The
+build sandbox off on macOS by default, and the job sets `sandbox = relaxed`, which sandboxes every build except one that asks for `__noChroot`, as the llm-agents build of Claude Code does on darwin. The job trusts `cache.numtide.com`, as a host with an llm-agents module does, so Claude Code, Codex and t3code arrive prebuilt. `cachix use` writes plain `substituters` and `trusted-public-keys` lines to the user `nix.conf`, which Nix reads after the system configuration, so a cache named only in `/etc/nix` is dropped. The job therefore appends the numtide cache and its key to the user `nix.conf` after the Cachix step, and a following step fails the job when `nix config show` lists either one missing. The
 macOS runner has 3 CPUs, 7 GB of memory and 14 GB of disk, and it skips the
 disk and swap steps of the Linux jobs. `yubikey-onboard` needs `unshare` and
 `findmnt` and `options-doc` is rendered from a NixOS evaluation, so neither

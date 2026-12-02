@@ -240,7 +240,7 @@ jobs:
   # builds Claude Code on darwin with __noChroot, which a strict sandbox
   # refuses outright, and every other build stays sandboxed.
   # cache.numtide.com, which a host trusts whenever an llm-agents module is
-  # on, serves Claude Code and Codex prebuilt, so neither is built here.
+  # on, serves Claude Code, Codex and t3code prebuilt, so none is built here.
   core-darwin:
     name: Core checks (darwin)
     runs-on: macos-latest
@@ -255,8 +255,6 @@ jobs:
             fallback = true
             download-attempts = 10
             sandbox = relaxed
-            extra-substituters = https://cache.numtide.com
-            extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
       - name: Setup Cachix
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
@@ -266,6 +264,34 @@ jobs:
           pushFilter: '(-source$|-man$|\.tar\.gz$|\.xz$)'
           skipPush: ${{ github.ref != 'refs/heads/main' }}
         continue-on-error: true
+      # cachix use writes a plain substituters line and a plain
+      # trusted-public-keys line to the user nix.conf, and Nix reads that file
+      # after /etc/nix, so both replace what the system configuration set.
+      # numtide's cache given in the installer's extra-conf was dropped that
+      # way, and every darwin run built Codex and t3code from source. The
+      # extra-* lines are appended after Cachix has written, so they add to
+      # its lists, and the next step fails the job if either is missing.
+      - name: Trust the llm-agents cache
+        env:
+          NUMTIDE_KEY: niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+        run: |
+          mkdir -p "$HOME/.config/nix"
+          {
+            echo "extra-substituters = https://cache.numtide.com"
+            echo "extra-trusted-public-keys = $NUMTIDE_KEY"
+          } >> "$HOME/.config/nix/nix.conf"
+      - name: Check that the llm-agents cache is in use
+        env:
+          NUMTIDE_KEY: niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+        run: |
+          nix config show substituters | tr ' ' '\n' | grep -qxF https://cache.numtide.com || {
+            echo "cache.numtide.com is not among the substituters: $(nix config show substituters)" >&2
+            exit 1
+          }
+          nix config show trusted-public-keys | tr ' ' '\n' | grep -qxF "$NUMTIDE_KEY" || {
+            echo "the cache.numtide.com key is not trusted" >&2
+            exit 1
+          }
       - name: Build the darwin checks, dev shells and formatter
         run: |
           nix build --no-link --print-build-logs \
