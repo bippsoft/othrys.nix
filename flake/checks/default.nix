@@ -791,7 +791,14 @@
     # one's Home Manager configuration is evaluated, and on a Mac built, for
     # aarch64-darwin. The language registry is on for every language, which
     # is what the nixvim and VSCodium fragments read.
-    darwinAppHost = {
+    #
+    # The Paseo desktop app is a stand-in. nixpkgs' paseo.desktop has no
+    # Hydra job on aarch64-darwin, so no cache holds it, and every nixpkgs
+    # bump built the Electron app from source on the runner, where its Metro
+    # bundle alone takes about 17 minutes. That tests nixpkgs' build and not
+    # the module, whose default package eval-darwin reads back and whose
+    # install of a given package eval-paseo reads back.
+    darwinAppHost = {pkgs, ...}: {
       imports = [darwinUserHost];
       othrys.system.nix.allowUnfree = true;
       othrys.apps = {
@@ -807,7 +814,10 @@
           paseo = {
             enable = true;
             service.enable = true;
-            desktop.enable = true;
+            desktop = {
+              enable = true;
+              package = pkgs.runCommand "paseo-desktop-standin" {} "mkdir -p \"$out/Applications\"";
+            };
           };
         };
         comma.enable = true;
