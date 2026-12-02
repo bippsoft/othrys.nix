@@ -171,8 +171,8 @@ import-from-derivation off. The hosts are a user named and nothing on, the
 system modules with Home Manager, every darwin app on, `darwinModules.full`
 with Stylix and the secrets plumbing, one host for each darwin service module
 on by itself and the template. `eval-darwin` reads back what the modules
-write there. `darwin-enable-matrix` in the darwin leg of the extended tier
-turns every darwin enable option on by itself, and `eval-contract` holds the
+write there. `darwin-enable-matrix` in the extended tier, which evaluates on
+Linux, turns every darwin enable option on by itself, and `eval-contract` holds the
 darwin hosts to the consumer contract. No check activates a system on a Mac,
 so a setting that macOS reads at activation or at run time is unchecked. See
 [CI/CD](../development/ci.md).

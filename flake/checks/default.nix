@@ -1185,7 +1185,7 @@
     # aarch64-darwin keeps the checks that evaluate no NixOS host, since
     # nixosSystem cannot evaluate for a darwin system. They are the darwin
     # hosts, built here as systems, their read-back, the darwin enable
-    # matrix, which the darwin leg of the extended tier builds, the commit
+    # matrix, which CI builds on Linux and a Mac can run locally, the commit
     # hooks, the secret scan, the documentation links, the dev shells, the
     # agent hook, which a session on a Mac runs as well, the
     # project-environment launcher, which runs there around a darwin host's

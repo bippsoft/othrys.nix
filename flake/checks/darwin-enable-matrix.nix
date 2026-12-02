@@ -8,8 +8,8 @@
 # modules. The host must evaluate or fail the way the allowlist says. An entry that evaluates is a stale allowlist, and one
 # that fails with another message means the module broke where its own
 # assertion used to speak. The darwin toplevel is evaluated and not built,
-# so the check runs on any system, and CI runs it on a Mac beside the
-# darwin builds.
+# so the check runs on any system, and CI runs it in the Linux extended
+# matrix.
 {
   pkgs,
   inputs,
