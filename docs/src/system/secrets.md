@@ -102,8 +102,12 @@ sops-nix decrypts with the host's ed25519 ssh key, read through
 root, where `othrys.system.persistence` keeps the ssh host keys, so the module
 asserts that `persistence.enable` and `services.openssh.enable` are on
 whenever impermanence is. Without them the key is regenerated on every boot
-and nothing decrypts. The three `sops.age` values are set with `mkDefault`,
-so a host that keeps its key elsewhere overrides them directly.
+and nothing decrypts. A host that keeps its key elsewhere overrides the three
+`sops.age` values directly. `keyFile` and `generateKey` are set with
+`mkDefault`. `sshKeyPaths` is set at priority 900, since sops-nix defines it
+from `services.openssh.hostKeys` with its own `mkDefault` and two lists at one
+priority are joined, which would hand sops-nix the unpersisted
+`/etc/ssh/ssh_host_ed25519_key` beside the persisted key.
 
 On nix-darwin the adapter sets `sops.age.sshKeyPaths` and
 `sops.gnupg.sshKeyPaths` to empty lists, since a Mac may run no sshd and

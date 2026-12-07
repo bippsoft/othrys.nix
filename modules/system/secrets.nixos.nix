@@ -39,11 +39,14 @@ in {
     ];
 
     # sops-nix decryption paths, persisted across the root wipe on
-    # impermanence hosts and the standard FHS locations otherwise. mkDefault,
-    # so a host that keeps its ssh host key elsewhere, or that decrypts with a
-    # dedicated age key, points sops-nix at it without mkForce.
+    # impermanence hosts and the standard FHS locations otherwise. A host
+    # that keeps its ssh host key elsewhere, or that decrypts with a dedicated
+    # age key, points sops-nix at it without mkForce. sops-nix defines
+    # sshKeyPaths from the openssh host keys with its own mkDefault, and two
+    # list definitions at one priority are concatenated, so the key path sits
+    # at 900, above that default and below a host's plain definition.
     sops.age = {
-      sshKeyPaths = lib.mkDefault ["${persistPrefix}/etc/ssh/ssh_host_ed25519_key"];
+      sshKeyPaths = lib.mkOverride 900 ["${persistPrefix}/etc/ssh/ssh_host_ed25519_key"];
       keyFile = lib.mkDefault "${persistPrefix}/var/lib/sops-nix/key.txt";
       generateKey = lib.mkDefault true;
     };

@@ -157,7 +157,7 @@
   withSecrets = hostEval [functioningHost secrets];
   # The secrets plumbing decrypts with the persisted ssh host key on an
   # impermanence host, so the persistence module and sshd are on beside it.
-  withSecretsWiped = hostEval [
+  secretsWiped = [
     bootBase
     impermanenceModules
     wipedByHand
@@ -170,6 +170,10 @@
       };
     }
   ];
+  withSecretsWiped = hostEval secretsWiped;
+  # sops-nix adds the openssh host keys to sshKeyPaths with its own
+  # mkDefault, so a host's plain definition must still replace the list.
+  withSecretsOwnKey = hostEval (secretsWiped ++ [{sops.age.sshKeyPaths = ["/persist/etc/ssh/ssh_host_other"];}]);
 
   # The darwin exports. `darwinEval` puts darwinModules.default in front of
   # every host, so the aggregate is read beside it.
@@ -280,6 +284,7 @@ in
     "sops-nix is pointed at the ssh host key" = withSecrets.config.sops.age.sshKeyPaths == ["/etc/ssh/ssh_host_ed25519_key"];
     "sops-nix generates the age key" = withSecrets.config.sops.age.generateKey;
     "both keys move under the persist root on an impermanence host" = withSecretsWiped.config.sops.age.keyFile == "/persist/var/lib/sops-nix/key.txt" && withSecretsWiped.config.sops.age.sshKeyPaths == ["/persist/etc/ssh/ssh_host_ed25519_key"];
+    "a host's own ssh key path replaces the persisted one and sshd's" = withSecretsOwnKey.config.sops.age.sshKeyPaths == ["/persist/etc/ssh/ssh_host_other"];
 
     "a darwin host with `default` and no upstream module evaluates" = evaluates darwinAlone;
     "it has no home-manager, sops or stylix option namespace" = !(darwinAlone.options ? home-manager) && !(darwinAlone.options ? sops) && !(darwinAlone.options ? stylix);
