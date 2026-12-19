@@ -1365,18 +1365,18 @@ phase_age() {
   # Only stdout is captured, which is where the plugin writes the identity.
   # Its PIN and touch prompts go to the terminal.
   release_card
-  full_output=$(age-plugin-yubikey --generate \
+  if ! full_output=$(age-plugin-yubikey --generate \
     --slot "$slot" \
     --name "sops-nix" \
     --pin-policy once \
-    --touch-policy always) || {
+    --touch-policy always); then
     error "age-plugin-yubikey generation failed."
     warn "You can retry manually: age-plugin-yubikey --generate"
     AGE_IDENTITIES+=("")
     AGE_RECIPIENTS+=("")
     AGE_FULL_OUTPUTS+=("")
     return
-  }
+  fi
 
   # Extract the identity line and recipient
   identity=$(echo "$full_output" | grep "^AGE-PLUGIN-YUBIKEY-" | head -n 1 || true)
