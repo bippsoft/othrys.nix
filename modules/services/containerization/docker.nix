@@ -142,8 +142,9 @@ in {
     # The rootful daemon runs only when the host asked for it. Upstream
     # renders the rootless daemon under its own switch, so with rootless on
     # there is one daemon, the user's, and no root socket for a group to
-    # reach. The rootful prune unit prunes the root store, which is empty
-    # then, so the user timer below does the pruning in rootless mode.
+    # reach. Each daemon carries its own prune unit, so at most one of the
+    # two autoPrune switches below is on, and the rootless one prunes from a
+    # user timer on the user's socket.
     virtualisation.docker = {
       enable = !cfg.rootless.enable;
 
@@ -155,33 +156,15 @@ in {
         enable = true;
         inherit (cfg.rootless) setSocketVariable;
         daemon.settings = daemonSettings;
+        autoPrune = {
+          inherit (cfg.autoPrune) enable dates flags;
+        };
       };
 
       # Auto-prune unused resources (retention policy is the consumer's call)
       autoPrune = {
         enable = cfg.autoPrune.enable && !cfg.rootless.enable;
         inherit (cfg.autoPrune) dates flags;
-      };
-    };
-
-    # Rootless prune, in the user's session where the daemon runs. The
-    # condition keeps it quiet for a user with no rootless socket.
-    systemd.user = lib.mkIf (cfg.rootless.enable && cfg.autoPrune.enable) {
-      services.docker-prune = {
-        description = "Prune unused rootless Docker resources.";
-        unitConfig.ConditionPathExists = "%t/docker.sock";
-        environment.DOCKER_HOST = "unix://%t/docker.sock";
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${pkgs.docker}/bin/docker system prune -f ${lib.escapeShellArgs cfg.autoPrune.flags}";
-        };
-      };
-      timers.docker-prune = {
-        wantedBy = ["timers.target"];
-        timerConfig = {
-          OnCalendar = cfg.autoPrune.dates;
-          Persistent = true;
-        };
       };
     };
 

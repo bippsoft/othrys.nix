@@ -39,8 +39,12 @@ the rootful socket adds the group in `users.users.<name>.extraGroups` itself.
 
 The Docker runtime (`othrys.services.containerization.docker`), rootless by
 default. With `rootless.enable` the only daemon is the user's, started in the
-user's session, and no rootful daemon or root socket runs; the user's store is
-pruned by a user timer on `autoPrune.dates`. With `rootless.enable = false`
+user's session, and no rootful daemon or root socket runs. The user's store is
+pruned by upstream's rootless prune unit
+(`virtualisation.docker.rootless.autoPrune`), a user timer on
+`autoPrune.dates` that catches up after the machine was off. The unit runs in
+the session of every user but root and requires the user's daemon, so it
+starts the daemon when it is stopped and fails for a user who cannot run one. With `rootless.enable = false`
 the rootful daemon runs, the primary user joins group `docker`, and upstream's
 prune unit prunes the root store. That group owns the root daemon's socket, so
 membership is root.

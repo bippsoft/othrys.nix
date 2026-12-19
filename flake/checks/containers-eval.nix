@@ -12,6 +12,21 @@
   host = extra: hostConfig [functioningHost extra];
 
   rootless = host {othrys.services.containerization.docker.enable = true;};
+  rootlessTuned = host {
+    othrys.services.containerization.docker = {
+      enable = true;
+      autoPrune = {
+        dates = "daily";
+        flags = ["--all" "--volumes"];
+      };
+    };
+  };
+  rootlessNoPrune = host {
+    othrys.services.containerization.docker = {
+      enable = true;
+      autoPrune.enable = false;
+    };
+  };
   rootful = host {
     othrys.services.containerization.docker = {
       enable = true;
@@ -53,11 +68,18 @@
 
   user = rootless.othrys.system.user.name;
   groups = cfg: cfg.users.users.${user}.extraGroups;
+  userPrune = cfg: cfg.systemd.user.services.docker-prune;
+  # Upstream quotes each argument of the command, so a flag is matched
+  # with or without the quotes around it.
+  has = flag: cfg: builtins.match ".*[ \"]${flag}[\" ].*" "${toString (userPrune cfg).serviceConfig.ExecStart} " != null;
 in
   mkExpectations "othrys-eval-containers" {
     "rootless docker runs no rootful daemon" = !rootless.virtualisation.docker.enable && rootless.virtualisation.docker.rootless.enable;
     "rootless docker gives the user no docker group" = !builtins.elem "docker" (groups rootless);
-    "rootless docker prunes from a user timer on the user's socket" = rootless.systemd.user.services.docker-prune.environment.DOCKER_HOST == "unix://%t/docker.sock" && rootless.systemd.user.timers.docker-prune.timerConfig.OnCalendar == "weekly";
+    "rootless docker prunes from a user timer on the user's socket" = rootless.virtualisation.docker.rootless.autoPrune.enable && rootless.systemd.user.services.docker-prune.environment.DOCKER_HOST == "unix://%t/docker.sock" && toString rootless.systemd.user.timers.docker-prune.timerConfig.OnCalendar == "weekly";
+    "rootless docker prunes with the module's --all default" = has "--all" rootless && !has "--volumes" rootless;
+    "rootless docker prunes on the dates and flags the host set" = toString rootlessTuned.systemd.user.timers.docker-prune.timerConfig.OnCalendar == "daily" && has "--all" rootlessTuned && has "--volumes" rootlessTuned;
+    "rootless docker with autoPrune off schedules no prune" = !rootlessNoPrune.virtualisation.docker.rootless.autoPrune.enable && !(rootlessNoPrune.systemd.user.timers ? docker-prune);
     "rootless docker turns the rootful prune off" = !rootless.virtualisation.docker.autoPrune.enable;
     "rootful docker runs the rootful daemon with its prune" = rootful.virtualisation.docker.enable && rootful.virtualisation.docker.autoPrune.enable;
     "rootful docker puts the user in the docker group" = builtins.elem "docker" (groups rootful);
