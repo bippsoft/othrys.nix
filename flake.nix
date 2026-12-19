@@ -62,6 +62,15 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
+    # The Floorp browser, the default of othrys.apps.floorp.package. Nixpkgs
+    # dropped floorp-bin, and this is the Floorp project's own flake. Its
+    # package repacks the upstream Linux binary, so following our nixpkgs
+    # costs no cache hit. Only a host with Floorp on reads it.
+    floorp = {
+      url = "github:Floorp-Projects/Floorp-Nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # The Paseo plugin that loads each agent's direnv environment, the
     # default of othrys.apps.ai.paseo.direnv.package. Its package is the
     # plugin's TypeScript source, which Paseo compiles when it loads it, so

@@ -32,6 +32,7 @@ in {
     othrys.internal.homeConfig."apps.floorp" = {
       programs.floorp = {
         enable = true;
+        inherit (cfg) package;
 
         profiles.default = {
           id = 0;

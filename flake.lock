@@ -270,6 +270,26 @@
         "type": "github"
       }
     },
+    "floorp": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797511364,
+        "narHash": "sha256-shieMH12z/myWOF+OM8sTO1w1Osh+2W7F8VHPf9kySc=",
+        "owner": "Floorp-Projects",
+        "repo": "Floorp-Nix",
+        "rev": "9141bc2af5a43d15aef8d0be6ffb22f16cdead3a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Floorp-Projects",
+        "repo": "Floorp-Nix",
+        "type": "github"
+      }
+    },
     "fromYaml": {
       "flake": false,
       "locked": {
@@ -1029,6 +1049,7 @@
         "ashell": "ashell",
         "disko": "disko",
         "flake-parts": "flake-parts",
+        "floorp": "floorp",
         "git-hooks": "git-hooks",
         "home-manager": "home-manager",
         "hyprland": "hyprland",

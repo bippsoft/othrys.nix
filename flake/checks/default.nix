@@ -1840,7 +1840,7 @@
       eval-grafana = import ./grafana-eval.nix {inherit hostConfig mkExpectations rejectedWith functioningHost;};
       eval-listen = import ./listen-eval.nix {inherit hostConfig mkExpectations functioningHost;};
       eval-shell = import ./shell-eval.nix {inherit hostConfig mkExpectations bootBase functioningHost;};
-      eval-floorp = import ./floorp-eval.nix {inherit hostConfig mkExpectations functioningHost;};
+      eval-floorp = import ./floorp-eval.nix {inherit hostConfig mkExpectations functioningHost inputs system;};
       eval-chromium = import ./chromium-eval.nix {
         inherit (inputs.nixpkgs) lib;
         inherit pkgs hostConfig mkExpectations rejectedWith functioningHost bootBase bootCore homeModules accountNoHomeManager;

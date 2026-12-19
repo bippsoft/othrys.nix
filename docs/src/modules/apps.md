@@ -318,6 +318,11 @@ connection's SSH settings.
 
 ## Floorp
 
+Nixpkgs no longer carries Floorp, so `othrys.apps.floorp.package` defaults to
+the `floorp` package of the Floorp project's own flake, Floorp-Nix, which
+this library locks. It repacks the upstream Linux binary for x86_64-linux
+and aarch64-linux, and a host can point the option at another build.
+
 The browser force-installs a curated extension set, Sidebery, Bitwarden and
 uBlock Origin, through `othrys.apps.floorp.extensions`.
 Each entry names a versioned download URL and its hash, so the file is

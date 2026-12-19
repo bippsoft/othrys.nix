@@ -4,10 +4,13 @@
 # downloads, the sidebar file it wrote was never read, the password manager
 # stayed on beside Bitwarden, four sites were exempt from tracking protection
 # on every host, and two clients wrote the same Discord settings file.
+# Nixpkgs then dropped floorp-bin, which Home Manager's own default names.
 {
   hostConfig,
   mkExpectations,
   functioningHost,
+  inputs,
+  system,
 }: let
   host = polarity:
     hostConfig [
@@ -36,6 +39,16 @@
       };
     })
   ];
+  # Any package other than the locked one stands in for a host's own build.
+  ownBuild = hostConfig [
+    functioningHost
+    ({pkgs, ...}: {
+      othrys.apps.floorp = {
+        enable = true;
+        package = pkgs.firefox;
+      };
+    })
+  ];
   vesktopHost = hostConfig [
     functioningHost
     {othrys.apps.vesktop.enable = true;}
@@ -47,6 +60,8 @@
   fromStore = e: builtins.match "file:///nix/store/.*[.]xpi" e.install_url != null;
 in
   mkExpectations "othrys-eval-floorp" {
+    "the package is the Floorp-Nix flake's floorp" = (hm darkHost).programs.floorp.package.drvPath == inputs.floorp.packages.${system}.floorp.drvPath;
+    "a host can set the package" = (hm ownBuild).programs.floorp.package.pname == "firefox";
     "every extension installs from a store path" = extensions darkHost != [] && builtins.all fromStore (extensions darkHost);
     "the default set is Sidebery, Bitwarden and uBlock Origin" =
       builtins.attrNames (builtins.removeAttrs (policies darkHost).ExtensionSettings ["*"])

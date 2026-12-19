@@ -3,6 +3,7 @@
 {
   lib,
   pkgs,
+  othrysInputs,
   ...
 }: let
   # Each extension is fetched at build time by hash and installed from the
@@ -35,6 +36,18 @@ in {
 
   options.othrys.apps.floorp = {
     enable = lib.mkEnableOption "Floorp browser";
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = othrysInputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.floorp;
+      defaultText = lib.literalMD "the `floorp` package of the Floorp-Nix flake this library locks";
+      description = ''
+        The Floorp package, handed to Home Manager's `programs.floorp`.
+        Nixpkgs no longer carries Floorp, so the default is the Floorp
+        project's own flake, which repacks the upstream Linux binary for
+        x86_64-linux and aarch64-linux.
+      '';
+    };
 
     search = {
       default = lib.mkOption {
