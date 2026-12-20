@@ -167,6 +167,7 @@ jobs:
             '.#checks.x86_64-linux.eval-shell' \
             '.#checks.x86_64-linux.eval-floorp' \
             '.#checks.x86_64-linux.eval-chromium' \
+            '.#checks.x86_64-linux.eval-helium' \
             '.#checks.x86_64-linux.eval-languages' \
             '.#checks.x86_64-linux.eval-services' \
             '.#checks.x86_64-linux.eval-auto-upgrade' \

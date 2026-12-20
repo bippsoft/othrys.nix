@@ -62,8 +62,8 @@
   # A module can only reach flake inputs through an argument, and reading them
   # from the consumer's `inputs` made every consuming flake declare an input
   # named `ashell`, `hyprland`, `nixvim`, `nix-index-database`, `llm-agents`,
-  # `paseo-direnv` and `floorp`. Only the seven the modules use are named, so
-  # a module cannot grow a dependency on another input unnoticed.
+  # `paseo-direnv`, `floorp` and `helium`. Only the eight the modules use are
+  # named, so a module cannot grow a dependency on another input unnoticed.
   #
   # `inputs` is given an empty default beside them. modules/system/nix.nixos.nix
   # reads the consumer's `inputs.nixpkgs` and modules/system/secrets.nix the
@@ -77,7 +77,7 @@
   args = {
     key = "othrys.nix/flake/modules.nix#args";
     _module.args = {
-      othrysInputs = {inherit (inputs) ashell hyprland nixvim nix-index-database llm-agents paseo-direnv floorp;};
+      othrysInputs = {inherit (inputs) ashell hyprland nixvim nix-index-database llm-agents paseo-direnv floorp helium;};
       inputs = inputs.nixpkgs.lib.mkDefault {};
     };
   };

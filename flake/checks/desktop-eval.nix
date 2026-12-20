@@ -143,6 +143,11 @@
     floorp.enable = true;
     chromium.enable = true;
   };
+  helium = browsers {helium.enable = true;};
+  chromiumAndHelium = browsers {
+    chromium.enable = true;
+    helium.enable = true;
+  };
   neither = browsers {};
   browserHost = extra:
     host {
@@ -211,6 +216,8 @@ in
       == "chromium"
       && lib.hasInfix "local browser = \"chromium\"\n" (browserLua chromium)
       && browserSpawn chromium == ["chromium"];
+    "the browser default follows helium when floorp and chromium are off" = helium.othrys.desktop.defaultBrowser == "helium" && browserSpawn helium == ["helium"];
+    "chromium wins over helium" = chromiumAndHelium.othrys.desktop.defaultBrowser == "chromium";
     "floorp wins when both browser modules are on" = bothBrowsers.othrys.desktop.defaultBrowser == "floorp";
     "the browser default names firefox with neither module on" =
       neither.othrys.desktop.defaultBrowser

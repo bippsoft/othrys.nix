@@ -93,6 +93,7 @@ tier reports early while the whole suite still gates what lands:
 | `eval-floorp`, `eval-rustdesk` | The Floorp and Discord settings, and what RustDesk persists and launches |
 | `eval-remmina` | Remmina's Home Manager service, the login service it leaves off unless a host turns it on, and the two directories it persists at 0700 |
 | `eval-chromium` | Chromium's user package, wrapper arguments, extension manifests, persistence, registry guards and typed refusals |
+| `eval-helium` | Helium's locked package, the launch arguments handed to its wrapper, the package and argument combinations it refuses, persistence and registry guards |
 | `eval-claude-code` | The settings, pre-approved tools, skills and context the AI modules hand Claude Code |
 | `eval-claude-desktop` | The package, the graphical and unfree refusals, what the module persists, and the local MCP servers its activation step merges into the app's config |
 | `claude-desktop-activation` | The claude-desktop activation step, run against a config holding the app's own keys, no config, invalid JSON, whitespace and an unreadable file |

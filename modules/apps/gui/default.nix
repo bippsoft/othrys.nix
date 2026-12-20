@@ -13,6 +13,7 @@
     # Browsers
     ./floorp
     ./chromium.nix
+    ./helium.nix
 
     # Communication
     ./discord.nixos.nix

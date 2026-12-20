@@ -143,13 +143,13 @@ a host that passes no specialArgs evaluates.
 
 Every other flake a module builds on comes from this flake's own lock.
 `flake/modules.nix` hands ashell, Hyprland, nixvim, nix-index-database,
-llm-agents, paseo-direnv and Floorp-Nix to the modules as the `othrysInputs`
+llm-agents, paseo-direnv, Floorp-Nix and nix-flake-helium-browser to the modules as the `othrysInputs`
 argument, and imports niri-flake's module itself, since a module argument
 cannot be read in `imports`. A consumer who wants another build sets the module's `package`
 option, or makes this flake's input follow their own. The `eval-inputs` check
 evaluates a host that is handed no specialArgs with a module on for each of the
 first five, `eval-paseo` reads the paseo-direnv default back, and
-`eval-floorp` reads the Floorp default back.
+`eval-floorp` and `eval-helium` read the Floorp and Helium defaults back.
 
 ## Module Pattern
 

@@ -35,10 +35,13 @@ in {
       then "floorp"
       else if config.othrys.apps.chromium.enable
       then "chromium"
+      else if config.othrys.apps.helium.enable
+      then "helium"
       else "firefox";
     defaultText = lib.literalMD ''
       `"floorp"` when `othrys.apps.floorp` is enabled, `"chromium"` when
-      `othrys.apps.chromium` is, and `"firefox"` otherwise
+      `othrys.apps.chromium` is, `"helium"` when `othrys.apps.helium` is,
+      and `"firefox"` otherwise
     '';
     example = "chromium";
     description = ''

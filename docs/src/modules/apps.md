@@ -50,6 +50,7 @@ Require a desktop environment.
 | Kitty | `othrys.apps.kitty` | Alternative terminal emulator |
 | Floorp | `othrys.apps.floorp` | Firefox-based browser |
 | Chromium | `othrys.apps.chromium` | Ungoogled Chromium with extensions from pinned CRX files |
+| Helium | `othrys.apps.helium` | Chromium-based browser from its packaging flake |
 | VSCodium | `othrys.apps.vscode` | VSCodium editor, wired to the shared language toolchains |
 | Vesktop | `othrys.apps.vesktop` | Discord client with Wayland support |
 | Discord | `othrys.apps.discord` | Official Discord client, with `~/.config/discord` persisted at mode `0700` |
@@ -385,6 +386,42 @@ describes.
 
 ```nix
 {{#include ../../../modules/apps/gui/chromium.nix:chromium-options}}
+```
+
+## Helium
+
+`othrys.apps.helium` installs the Helium browser for the primary user through
+Home Manager, and persists `~/.config/net.imput.helium` at mode `0700`.
+Nixpkgs carries no Helium, so `package` defaults to the `helium` package of
+the nix-flake-helium-browser flake, which this library locks. It repacks the
+upstream release for x86_64-linux and aarch64-linux, and nothing is installed
+system-wide.
+
+```nix
+othrys.apps.helium = {
+  enable = true;
+  commandLineArgs = ["--ozone-platform=wayland"];
+};
+```
+
+`commandLineArgs` is written into the package's own wrapper through its
+`flags` argument. Each argument must be one word with no quotes, backslash or
+`$`, since the wrapper splits on whitespace and the shell expands the rest. A
+host that sets `package` to a build without a `flags` argument keeps
+`commandLineArgs` empty, and the module refuses the pair by name otherwise.
+
+The module manages no policies or extensions. Helium reads enterprise
+policies from `/etc/chromium/policies`, the directory Chromium reads, so a
+policy a host writes there applies to both browsers. The `/etc/helium` path
+the packaging flake's own module also writes is not read.
+
+With `othrys.apps.floorp` and `othrys.apps.chromium` off, enabling Helium
+makes `helium` the browser the compositors' browser shortcut runs.
+
+### Options
+
+```nix
+{{#include ../../../modules/apps/gui/helium.nix:helium-options}}
 ```
 
 ## VSCodium

@@ -251,6 +251,7 @@
         ai.ollama.enable = true;
         comma.enable = true;
         chromium.enable = true;
+        helium.enable = true;
         development.enable = true;
         gh.enable = true;
         nixvim.enable = true;
@@ -1842,6 +1843,10 @@
       eval-listen = import ./listen-eval.nix {inherit hostConfig mkExpectations functioningHost;};
       eval-shell = import ./shell-eval.nix {inherit hostConfig mkExpectations bootBase functioningHost;};
       eval-floorp = import ./floorp-eval.nix {inherit hostConfig mkExpectations functioningHost inputs system;};
+      eval-helium = import ./helium-eval.nix {
+        inherit (inputs.nixpkgs) lib;
+        inherit pkgs inputs system hostConfig hostEval mkExpectations rejectedWith functioningHost bootBase bootCore homeModules accountNoHomeManager;
+      };
       eval-chromium = import ./chromium-eval.nix {
         inherit (inputs.nixpkgs) lib;
         inherit pkgs hostConfig mkExpectations rejectedWith functioningHost bootBase bootCore homeModules accountNoHomeManager;

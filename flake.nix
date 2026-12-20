@@ -71,6 +71,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # The Helium browser, the default of othrys.apps.helium.package. Nixpkgs
+    # carries no Helium, and this flake repacks the upstream release .deb, so
+    # following our nixpkgs costs no cache hit. Only a host with Helium on
+    # reads it.
+    helium = {
+      url = "github:oxcl/nix-flake-helium-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # The Paseo plugin that loads each agent's direnv environment, the
     # default of othrys.apps.ai.paseo.direnv.package. Its package is the
     # plugin's TypeScript source, which Paseo compiles when it loads it, so

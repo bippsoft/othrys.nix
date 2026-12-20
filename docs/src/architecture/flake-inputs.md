@@ -18,6 +18,7 @@ All external dependencies are declared in `flake.nix`:
 | `niri` | niri-flake, the typed `programs.niri.settings` module the Niri compositor module imports |
 | `llm-agents` | Packages for AI agents and their desktop clients (pinned, not following nixpkgs), the default package of the AI modules that name it |
 | `paseo-direnv` | The Paseo plugin that loads each agent's direnv environment, the default of `othrys.apps.ai.paseo.direnv.package` |
+| `helium` | nix-flake-helium-browser, which repacks the upstream Helium release, the default of `othrys.apps.helium.package` |
 | `floorp` | Floorp-Nix, the Floorp project's own flake, the default of `othrys.apps.floorp.package` since nixpkgs dropped `floorp-bin` |
 | `disko` | Declarative disk partitioning, written into by the optional `nixosModules.disko` export |
 | `nixos-wsl` | NixOS-WSL, written into by the optional `nixosModules.wsl` export |
@@ -36,11 +37,11 @@ The private `secrets` input is declared only in the consuming fleet flake, never
 
 A consuming flake declares `othrys`, `nixpkgs` and the inputs whose modules it imports itself. `home-manager`, `impermanence`, `disko`, `sops-nix`, `stylix` and `nixos-wsl` are for a host that imports the matching othrys export, and none of them is required. Each is typically written as `follows = "othrys/<name>"`, so hosts build against the exact versions this library is locked to (see [Host Configuration](./host-configuration.md)). A flake whose hosts import `nixosModules.full` declares none of the first five, since that export imports each upstream module from this flake's lock. `full` leaves NixOS-WSL out, so a WSL host declares `nixos-wsl` itself.
 
-It declares none of `ashell`, `hyprland`, `nixvim`, `nix-index-database`, `llm-agents`, `paseo-direnv`, `floorp` or `niri`. `flake/modules.nix` hands the first seven to the modules from this flake's lock, as a module argument named `othrysInputs`, and imports niri-flake's module directly. An input of one of those names in the consuming flake is not read by any module.
+It declares none of `ashell`, `hyprland`, `nixvim`, `nix-index-database`, `llm-agents`, `paseo-direnv`, `floorp`, `helium` or `niri`. `flake/modules.nix` hands the first eight to the modules from this flake's lock, as a module argument named `othrysInputs`, and imports niri-flake's module directly. An input of one of those names in the consuming flake is not read by any module.
 
 A consumer changes what a module builds from in one of two ways.
 
-- **A `package` option.** `othrys.desktop.compositors.hyprland.package` and `portalPackage`, `othrys.desktop.ashell.package`, `othrys.apps.ai.paseo.direnv.package` and `othrys.apps.floorp.package` take any package. The defaults are the packages of the locked flakes.
+- **A `package` option.** `othrys.desktop.compositors.hyprland.package` and `portalPackage`, `othrys.desktop.ashell.package`, `othrys.apps.ai.paseo.direnv.package`, `othrys.apps.floorp.package` and `othrys.apps.helium.package` take any package. The defaults are the packages of the locked flakes.
 - **A `follows` on this flake's input.** `inputs.othrys.inputs.<name>.follows = "<name>"` replaces the locked flake with the consumer's own. It is the only way to change nixvim and nix-index-database, which are Home Manager modules with no package to set.
 
 ```nix
