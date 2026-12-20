@@ -148,6 +148,41 @@
     chromium.enable = true;
     helium.enable = true;
   };
+  chromiumMarked = browsers {
+    floorp.enable = true;
+    chromium = {
+      enable = true;
+      default = true;
+    };
+  };
+  heliumMarked = browsers {
+    floorp.enable = true;
+    chromium.enable = true;
+    helium = {
+      enable = true;
+      default = true;
+    };
+  };
+  # The refusals read only the assertions, which the desktop module declares
+  # whether or not a compositor is on, so these hosts run neither.
+  twoMarked = host {
+    othrys.apps = {
+      floorp = {
+        enable = true;
+        default = true;
+      };
+      helium = {
+        enable = true;
+        default = true;
+      };
+    };
+  };
+  markedDisabled = host {
+    othrys.apps = {
+      floorp.enable = true;
+      helium.default = true;
+    };
+  };
   neither = browsers {};
   browserHost = extra:
     host {
@@ -217,6 +252,12 @@ in
       && lib.hasInfix "local browser = \"chromium\"\n" (browserLua chromium)
       && browserSpawn chromium == ["chromium"];
     "the browser default follows helium when floorp and chromium are off" = helium.othrys.desktop.defaultBrowser == "helium" && browserSpawn helium == ["helium"];
+    "a browser marked default wins over floorp" = chromiumMarked.othrys.desktop.defaultBrowser == "chromium" && browserSpawn chromiumMarked == ["chromium"];
+    "helium marked default wins over floorp and chromium" = heliumMarked.othrys.desktop.defaultBrowser == "helium";
+    "one marked browser trips no browser assertion" = !rejectedWith "default = true" heliumMarked && !rejectedWith ".default is true" heliumMarked;
+    "two browsers marked default are refused naming both options" = rejectedWith "othrys.apps.floorp.default, othrys.apps.helium.default all do" twoMarked;
+    "a disabled browser marked default is refused by name" = rejectedWith "othrys.apps.helium.default is true while othrys.apps.helium.enable is false" markedDisabled;
+    "no browser is marked default unless a host sets it" = !neither.othrys.apps.floorp.default && !neither.othrys.apps.chromium.default && !neither.othrys.apps.helium.default;
     "chromium wins over helium" = chromiumAndHelium.othrys.desktop.defaultBrowser == "chromium";
     "floorp wins when both browser modules are on" = bothBrowsers.othrys.desktop.defaultBrowser == "floorp";
     "the browser default names firefox with neither module on" =

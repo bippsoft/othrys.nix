@@ -23,6 +23,12 @@ in {
   options.othrys.apps.helium = {
     enable = lib.mkEnableOption "Helium browser";
 
+    default = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Make Helium the browser `othrys.desktop.defaultBrowser` names, ahead of the other enabled browser modules. At most one browser module sets it, and only an enabled one.";
+    };
+
     package = lib.mkOption {
       type = lib.types.package;
       default = othrysInputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.helium;

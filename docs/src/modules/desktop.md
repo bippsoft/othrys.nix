@@ -247,7 +247,10 @@ othrys.desktop.compositors.hyprland = {
 `othrys.desktop.defaultBrowser` is the command the browser shortcut runs,
 `Super + F` in Hyprland and `Mod+F` in Niri. It follows the browser module that
 is enabled, `floorp` before `chromium` before `helium`, and names `firefox`
-when none is.
+when none is. A host with more than one browser module on picks one by
+setting its `default`, as in `othrys.apps.helium.default = true`. The module
+refuses two browsers marked default, and a mark on a browser that is not
+enabled, naming the option to change.
 No othrys module installs Firefox, so a host with another browser sets the
 option. It selects a command only and sets no default application for links.
 

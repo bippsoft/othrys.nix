@@ -56,6 +56,12 @@ in {
   options.othrys.apps.chromium = {
     enable = lib.mkEnableOption "Ungoogled Chromium browser";
 
+    default = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Make Chromium the browser `othrys.desktop.defaultBrowser` names, ahead of the other enabled browser modules. At most one browser module sets it, and only an enabled one.";
+    };
+
     package = lib.mkPackageOption pkgs "ungoogled-chromium" {
       extraDescription = "A replacement must support Home Manager's Chromium wrapper and use Chromium's profile directory layout.";
     };

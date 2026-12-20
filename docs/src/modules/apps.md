@@ -416,7 +416,9 @@ policy a host writes there applies to both browsers. The `/etc/helium` path
 the packaging flake's own module also writes is not read.
 
 With `othrys.apps.floorp` and `othrys.apps.chromium` off, enabling Helium
-makes `helium` the browser the compositors' browser shortcut runs.
+makes `helium` the browser the compositors' browser shortcut runs. With
+either on, `othrys.apps.helium.default = true` selects it, as
+[Desktop](./desktop.md#browser-selection) describes.
 
 ### Options
 

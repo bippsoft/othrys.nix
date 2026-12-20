@@ -9,6 +9,15 @@
   session = import ./session.nix {inherit config pkgs;};
   compositorEnabled = config.othrys.desktop.compositors.hyprland.enable || config.othrys.desktop.compositors.niri.enable;
 
+  # The browser modules, in the order the browser default falls back through
+  # when none of them sets `default`. The individual `desktop` export comes
+  # without modules/apps, and the assertions below are forced on every host,
+  # so a browser whose options are absent reads as off.
+  browsers = ["floorp" "chromium" "helium"];
+  enabledBrowsers = lib.filter (b: config.othrys.apps.${b}.enable or false) browsers;
+  markedBrowsers = lib.filter (b: config.othrys.apps.${b}.default or false) browsers;
+  defaultOption = b: "othrys.apps.${b}.default";
+
   locker = session.bySession "othrys-locker" {
     hyprland = "hyprlock";
     niri = "swaylock";
@@ -31,23 +40,21 @@ in {
   options.othrys.desktop.defaultBrowser = lib.mkOption {
     type = lib.types.nonEmptyStr;
     default =
-      if config.othrys.apps.floorp.enable
-      then "floorp"
-      else if config.othrys.apps.chromium.enable
-      then "chromium"
-      else if config.othrys.apps.helium.enable
-      then "helium"
+      if markedBrowsers != []
+      then lib.head markedBrowsers
+      else if enabledBrowsers != []
+      then lib.head enabledBrowsers
       else "firefox";
     defaultText = lib.literalMD ''
-      `"floorp"` when `othrys.apps.floorp` is enabled, `"chromium"` when
-      `othrys.apps.chromium` is, `"helium"` when `othrys.apps.helium` is,
-      and `"firefox"` otherwise
+      the browser module whose `default` is set, or else `"floorp"` when
+      `othrys.apps.floorp` is enabled, `"chromium"` when `othrys.apps.chromium`
+      is, `"helium"` when `othrys.apps.helium` is, and `"firefox"` otherwise
     '';
     example = "chromium";
     description = ''
       Browser command the browser shortcut of Hyprland and Niri runs, unless a
       compositor's own `browser` option is set. The default follows the
-      browser module that is enabled. `firefox` is installed by no othrys
+      browser module that sets `default`, or the first enabled one. `firefox` is installed by no othrys
       module, so a host with another browser names it here. This selects a
       command only and sets no default application for links.
     '';
@@ -160,6 +167,24 @@ in {
   };
 
   config = lib.mkMerge [
+    # Two browsers marked default leave the choice to the fallback order,
+    # and a mark on a disabled browser names a command nothing installs, so
+    # both are refused under the option the host set.
+    {
+      assertions =
+        [
+          {
+            assertion = lib.length markedBrowsers <= 1;
+            message = "At most one browser module may set default = true, and ${lib.concatMapStringsSep ", " defaultOption markedBrowsers} all do. Set it on one.";
+          }
+        ]
+        ++ map (b: {
+          assertion = config.othrys.apps.${b}.enable or false;
+          message = "${defaultOption b} is true while othrys.apps.${b}.enable is false. Enable the browser or unset ${defaultOption b}.";
+        })
+        markedBrowsers;
+    }
+
     # The file manager belongs to the graphical session and not to one
     # compositor, so it is installed here for either of them. It is a
     # user-facing application and goes into the user's packages.
