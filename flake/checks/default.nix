@@ -262,6 +262,7 @@
         gaming.osu.enable = true;
         gaming.prismlauncher.enable = true;
         gaming.r2modman.enable = true;
+        gaming.deadlock-mod-manager.enable = true;
         ghostty.enable = true;
         idea = {
           enable = true;

@@ -14,6 +14,7 @@ Gaming modules under `othrys.apps.gaming.*`. Located in `modules/apps/gui/gaming
 | PrismLauncher | `othrys.apps.gaming.prismlauncher` | Minecraft launcher with persistent instances |
 | osu! | `othrys.apps.gaming.osu` | osu!lazer with low-latency audio, and GameMode and a pen tablet on by default |
 | r2modman | `othrys.apps.gaming.r2modman` | Mod manager for Thunderstore games |
+| Deadlock Mod Manager | `othrys.apps.gaming.deadlock-mod-manager` | Mod manager for Deadlock, with mods from GameBanana |
 
 ## Steam
 
@@ -135,3 +136,22 @@ impermanence, the second of which holds the logs that `F2` starts and stops.
 ## PrismLauncher
 
 Automatically persists `~/.local/share/PrismLauncher` (instances, mods, accounts, settings).
+
+## Deadlock Mod Manager
+
+Deadlock Mod Manager installs GameBanana mods into Valve's Deadlock. It finds
+the game in the Steam library and launches it through Steam, so the module
+asserts `othrys.apps.gaming.steam.enable`, as r2modman does.
+
+The nixpkgs build renders with WebKitGTK and starts with
+`--disable-auto-update`, since a store path cannot be updated in place.
+`package = pkgs.deadlock-mod-manager-cef;` selects the build on upstream's
+CEF runtime.
+
+Tauri keeps everything the manager owns in
+`~/.local/share/dev.stormix.deadlock-mod-manager`. That covers the state
+store, the downloaded mods, the record of what was installed into the game
+and the web view storage that holds the sign-in session. The module persists
+the directory at `0700` under impermanence. The mods it copied into the game
+live in the Steam tree, and without this directory the manager loses track
+of them after a reboot.

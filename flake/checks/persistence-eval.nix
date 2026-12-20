@@ -138,6 +138,7 @@ in
     "nvim sessions are persisted" = persistsUser ".local/state/nvim";
     "localsend state is persisted" = persistsUser ".local/share/localsend_app";
     "r2modman profiles are persisted" = persistsUser ".config/r2modmanPlus-local";
+    "Deadlock Mod Manager state is persisted at 0700" = userMode ".local/share/dev.stormix.deadlock-mod-manager" == "0700";
     "the direnv allow database is persisted" = persistsUser ".local/share/direnv";
 
     "zsh history is persisted through its directory" = persistsUser ".local/share/zsh";

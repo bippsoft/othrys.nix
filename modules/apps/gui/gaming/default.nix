@@ -8,5 +8,6 @@
     ./prismlauncher.nix
     ./osu.nix
     ./r2modman.nix
+    ./deadlock-mod-manager.nix
   ];
 }
