@@ -143,14 +143,15 @@ in {
     networking.wireguard.interfaces =
       lib.mapAttrs (_: iface: {
         inherit (iface) privateKeyFile ips listenPort mtu fwMark table allowedIPsAsRoutes;
-        peers = map (p:
-          {
-            inherit (p) publicKey allowedIPs;
-          }
-          // lib.optionalAttrs (p.endpoint != null) {inherit (p) endpoint;}
-          // lib.optionalAttrs (p.persistentKeepalive != null) {inherit (p) persistentKeepalive;}
-          // lib.optionalAttrs (p.presharedKeyFile != null) {inherit (p) presharedKeyFile;})
-        iface.peers;
+        peers =
+          map (p:
+            {
+              inherit (p) publicKey allowedIPs;
+            }
+            // lib.optionalAttrs (p.endpoint != null) {inherit (p) endpoint;}
+            // lib.optionalAttrs (p.persistentKeepalive != null) {inherit (p) persistentKeepalive;}
+            // lib.optionalAttrs (p.presharedKeyFile != null) {inherit (p) presharedKeyFile;})
+          iface.peers;
       })
       cfg.interfaces;
 

@@ -13,11 +13,12 @@
   # kernel's own numbering and defaults.
   indices = lib.range 0 (cfg.devices - 1);
   videoNrs = map (i: toString (cfg.videoNr + i)) indices;
-  cardLabels = map (i:
-    if i == 0
-    then cfg.cardLabel
-    else "${cfg.cardLabel} ${toString (i + 1)}")
-  indices;
+  cardLabels =
+    map (i:
+      if i == 0
+      then cfg.cardLabel
+      else "${cfg.cardLabel} ${toString (i + 1)}")
+    indices;
 in {
   options.othrys.services.virtualcamera = {
     enable = lib.mkEnableOption "Virtual camera (v4l2loopback)";

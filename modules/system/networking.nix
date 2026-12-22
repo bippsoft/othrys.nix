@@ -95,47 +95,50 @@
     };
   };
 
-  interfaceNetworks = lib.mapAttrs' (name: iface:
-    lib.nameValuePair "10-${name}" {
-      matchConfig.Name = iface.match;
-      # A bridge member port carries no addresses of its own; the bridge
-      # does. DHCP and router advertisements on the port would address the
-      # port beside the bridge.
-      networkConfig =
-        if iface.bridge != null
-        then {
-          Bridge = iface.bridge;
-          ConfigureWithoutCarrier = true;
-          DHCP = "no";
-          IPv6AcceptRA = false;
-        }
-        else {
-          DHCP =
-            if iface.dhcp
-            then "ipv4"
-            else "no";
-          IPv6AcceptRA = iface.ipv6;
-        };
-      inherit (iface) address;
-      vlan = iface.vlans;
-      linkConfig.RequiredForOnline = iface.requiredForOnline;
-    })
-  cfg.interfaces;
+  interfaceNetworks =
+    lib.mapAttrs' (name: iface:
+      lib.nameValuePair "10-${name}" {
+        matchConfig.Name = iface.match;
+        # A bridge member port carries no addresses of its own; the bridge
+        # does. DHCP and router advertisements on the port would address the
+        # port beside the bridge.
+        networkConfig =
+          if iface.bridge != null
+          then {
+            Bridge = iface.bridge;
+            ConfigureWithoutCarrier = true;
+            DHCP = "no";
+            IPv6AcceptRA = false;
+          }
+          else {
+            DHCP =
+              if iface.dhcp
+              then "ipv4"
+              else "no";
+            IPv6AcceptRA = iface.ipv6;
+          };
+        inherit (iface) address;
+        vlan = iface.vlans;
+        linkConfig.RequiredForOnline = iface.requiredForOnline;
+      })
+    cfg.interfaces;
 
-  bridgeNetworks = lib.mapAttrs' (name: br:
-    lib.nameValuePair "15-${name}" {
-      matchConfig.Name = name;
-      inherit (br) address;
-      networkConfig.ConfigureWithoutCarrier = true;
-    })
-  cfg.bridges;
+  bridgeNetworks =
+    lib.mapAttrs' (name: br:
+      lib.nameValuePair "15-${name}" {
+        matchConfig.Name = name;
+        inherit (br) address;
+        networkConfig.ConfigureWithoutCarrier = true;
+      })
+    cfg.bridges;
 
-  vlanNetworks = lib.mapAttrs' (name: v:
-    lib.nameValuePair "16-${name}" {
-      matchConfig.Name = name;
-      inherit (v) address;
-    })
-  cfg.vlans;
+  vlanNetworks =
+    lib.mapAttrs' (name: v:
+      lib.nameValuePair "16-${name}" {
+        matchConfig.Name = name;
+        inherit (v) address;
+      })
+    cfg.vlans;
 
   # The names of every netdev of one kind the host declares, whether through
   # this module or through systemd.network.netdevs directly. The module header

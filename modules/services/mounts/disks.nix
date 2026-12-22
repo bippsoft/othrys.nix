@@ -186,13 +186,14 @@ in {
 
   config = lib.mkIf (cfg.enable && cfg.devices != {}) {
     # Generate fileSystems entries for each disk
-    fileSystems = lib.mapAttrs' (_: disk:
-      lib.nameValuePair disk.mountPoint {
-        inherit (disk) device fsType;
-        options = mkMountOptions disk;
-        neededForBoot = false;
-      })
-    cfg.devices;
+    fileSystems =
+      lib.mapAttrs' (_: disk:
+        lib.nameValuePair disk.mountPoint {
+          inherit (disk) device fsType;
+          options = mkMountOptions disk;
+          neededForBoot = false;
+        })
+      cfg.devices;
 
     # Enable required filesystem support
     boot.supportedFilesystems = requiredFilesystems;

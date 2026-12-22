@@ -66,9 +66,10 @@ in {
           # Home Manager's server type gives every server a command, null on
           # a remote one.
           local = lib.filterAttrs (_: server: (server.command or null) != null) config.programs.mcp.servers;
-          servers = lib.mapAttrs (_: server:
-            lib.filterAttrs (name: value: builtins.elem name ["command" "args" "env"] && value != null && value != [] && value != {}) server)
-          local;
+          servers =
+            lib.mapAttrs (_: server:
+              lib.filterAttrs (name: value: builtins.elem name ["command" "args" "env"] && value != null && value != [] && value != {}) server)
+            local;
           jq = lib.getExe pkgs.jq;
         in {
           # The app writes its preferences into the same file and has been

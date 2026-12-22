@@ -247,14 +247,14 @@ in {
 
     systemd.services = lib.mkMerge [
       (lib.mapAttrs' (name: b:
-        lib.nameValuePair "restic-backups-${name}" {
-          serviceConfig.ExecStart = lib.mkIf b.runCheck (lib.mkAfter ["${checkStep name b}"]);
-          # A failed backup or repository check must reach a human, not die
-          # in the journal (cross-module conditional, no hard dependency on
-          # notify).
-          onFailure = lib.mkIf notifyCfg.enable ["restic-notify-failure@%n.service"];
-        })
-      cfg.backups)
+          lib.nameValuePair "restic-backups-${name}" {
+            serviceConfig.ExecStart = lib.mkIf b.runCheck (lib.mkAfter ["${checkStep name b}"]);
+            # A failed backup or repository check must reach a human, not die
+            # in the journal (cross-module conditional, no hard dependency on
+            # notify).
+            onFailure = lib.mkIf notifyCfg.enable ["restic-notify-failure@%n.service"];
+          })
+        cfg.backups)
 
       # notify-failure@ with a message of its own. The generic unit says that
       # a unit failed, which reads the same for a backup that never ran and

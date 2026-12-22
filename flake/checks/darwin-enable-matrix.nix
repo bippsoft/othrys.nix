@@ -107,16 +107,17 @@
     "othrys.system.secrets.enable" = "sops-nix has no key to decrypt with";
   };
 
-  results = map (path: let
-    name = lib.concatStringsSep "." path;
-    sys = evalOf path;
-    pass = evaluates sys;
-    named = builtins.hasAttr name expectedFail && failsWith expectedFail.${name} sys;
-  in
-    # Both fields are forced before the record is returned, so no evaluated
-    # system stays reachable from the list.
-    builtins.seq pass (builtins.seq named {inherit name pass named;}))
-  enablePaths;
+  results =
+    map (path: let
+      name = lib.concatStringsSep "." path;
+      sys = evalOf path;
+      pass = evaluates sys;
+      named = builtins.hasAttr name expectedFail && failsWith expectedFail.${name} sys;
+    in
+      # Both fields are forced before the record is returned, so no evaluated
+      # system stays reachable from the list.
+      builtins.seq pass (builtins.seq named {inherit name pass named;}))
+    enablePaths;
 
   isExpected = name: builtins.hasAttr name expectedFail;
 

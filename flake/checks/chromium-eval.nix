@@ -50,7 +50,9 @@
 
   # An overridable package records the argument Home Manager gives its wrapper,
   # without depending on the browser derivation's internal build attributes.
-  probe = lib.makeOverridable ({commandLineArgs ? ""}:
+  probe = lib.makeOverridable ({
+    commandLineArgs ? "",
+  }:
     pkgs.runCommand "chromium-check-browser" {
       inherit commandLineArgs;
       passthru.receivedArgs = commandLineArgs;

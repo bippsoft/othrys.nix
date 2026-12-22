@@ -169,18 +169,19 @@
     "othrys.system.disko.enable" # device has no default
   ];
 
-  results = map (path: let
-    name = lib.concatStringsSep "." path;
-    sys = evalOf path;
-    pass = evaluates sys;
-    named = builtins.hasAttr name expectedFail && failsWith expectedFail.${name} sys;
-  in
-    # Both fields are forced before the record is returned. A field left
-    # as a thunk keeps its whole evaluated system reachable, and with one
-    # system per enable option that is every system at once, which is more
-    # memory than a CI runner or a workstation has.
-    builtins.seq pass (builtins.seq named {inherit name pass named;}))
-  enablePaths;
+  results =
+    map (path: let
+      name = lib.concatStringsSep "." path;
+      sys = evalOf path;
+      pass = evaluates sys;
+      named = builtins.hasAttr name expectedFail && failsWith expectedFail.${name} sys;
+    in
+      # Both fields are forced before the record is returned. A field left
+      # as a thunk keeps its whole evaluated system reachable, and with one
+      # system per enable option that is every system at once, which is more
+      # memory than a CI runner or a workstation has.
+      builtins.seq pass (builtins.seq named {inherit name pass named;}))
+    enablePaths;
 
   isExpected = name: builtins.hasAttr name expectedFail || builtins.elem name expectedFailUnnamed;
 

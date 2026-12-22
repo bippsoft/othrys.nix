@@ -135,32 +135,33 @@ in {
 
     environment.systemPackages = [pkgs.cifs-utils];
 
-    fileSystems = lib.mapAttrs' (_: share:
-      lib.nameValuePair share.mountPoint {
-        device = share.remotePath;
-        fsType = "cifs";
-        options =
-          [
-            "credentials=${share.credentialsFile}"
-            "uid=${toString (ownerUid share)}"
-            "gid=${toString (ownerGid share)}"
-            "sec=${share.sec}"
-            "vers=${share.vers}"
-            "file_mode=0644"
-            "dir_mode=0755"
-            # A file server is not a source of setuid binaries or device nodes.
-            "nosuid"
-            "nodev"
-          ]
-          ++ lib.optional share.seal "seal"
-          ++ [
-            "_netdev"
-            "nofail"
-            "x-systemd.automount"
-            "x-systemd.idle-timeout=60"
-            "x-systemd.mount-timeout=10"
-          ];
-      })
-    cfg.shares;
+    fileSystems =
+      lib.mapAttrs' (_: share:
+        lib.nameValuePair share.mountPoint {
+          device = share.remotePath;
+          fsType = "cifs";
+          options =
+            [
+              "credentials=${share.credentialsFile}"
+              "uid=${toString (ownerUid share)}"
+              "gid=${toString (ownerGid share)}"
+              "sec=${share.sec}"
+              "vers=${share.vers}"
+              "file_mode=0644"
+              "dir_mode=0755"
+              # A file server is not a source of setuid binaries or device nodes.
+              "nosuid"
+              "nodev"
+            ]
+            ++ lib.optional share.seal "seal"
+            ++ [
+              "_netdev"
+              "nofail"
+              "x-systemd.automount"
+              "x-systemd.idle-timeout=60"
+              "x-systemd.mount-timeout=10"
+            ];
+        })
+      cfg.shares;
   };
 }

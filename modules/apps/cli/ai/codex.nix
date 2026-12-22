@@ -127,27 +127,28 @@ in {
         # each activation, and declared values win. Codex records trusted
         # directories there, and a desktop client adds its hook approvals.
         mutableSettings = true;
-        settings = lib.recursiveUpdate ({
-            # The keyring the graphical hosts run, and the file where none
-            # answers.
-            cli_auth_credentials_store = "auto";
+        settings =
+          lib.recursiveUpdate ({
+              # The keyring the graphical hosts run, and the file where none
+              # answers.
+              cli_auth_credentials_store = "auto";
 
-            # Codex's own presets pair each built-in profile with on-request,
-            # which asks when a command needs to leave the sandbox. The
-            # profile extends the built-in one the mode names and adds the
-            # read denials, which only a permission profile can express.
-            approval_policy = "on-request";
-            default_permissions = "othrys";
-            permissions.othrys = {
-              extends =
-                if cfg.permissions.mode == "acceptEdits"
-                then ":workspace"
-                else ":read-only";
-              filesystem.":workspace_roots" = lib.genAttrs cfg.permissions.denyRead (_: "deny");
-            };
-          }
-          // lib.optionalAttrs cfg.disableTelemetry quiet)
-        cfg.settings;
+              # Codex's own presets pair each built-in profile with on-request,
+              # which asks when a command needs to leave the sandbox. The
+              # profile extends the built-in one the mode names and adds the
+              # read denials, which only a permission profile can express.
+              approval_policy = "on-request";
+              default_permissions = "othrys";
+              permissions.othrys = {
+                extends =
+                  if cfg.permissions.mode == "acceptEdits"
+                  then ":workspace"
+                  else ":read-only";
+                filesystem.":workspace_roots" = lib.genAttrs cfg.permissions.denyRead (_: "deny");
+              };
+            }
+            // lib.optionalAttrs cfg.disableTelemetry quiet)
+          cfg.settings;
         # Not named default.rules, which is where Codex appends the commands
         # a user chooses to always allow, and which must stay writable.
         rules.othrys = ''
