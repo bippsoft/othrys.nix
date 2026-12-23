@@ -1,0 +1,216 @@
+# modules/system/plymouth-theme/othrys.script
+# The othrys Plymouth theme. Boot plays assemble, dim and an ascent that
+# follows boot progress. A passphrase prompt raises the mark, loops the glint
+# and shows the entry field. Shutdown plays assemble in reverse.
+#
+# Frames are 512 x 512 sprites drawn for a #16181d screen at 30 frames per
+# second. The refresh function runs at 50 Hz, so a frame index is the tick
+# count times 30 / 50. Each frame is loaded when it is shown and dropped when
+# the next replaces it, since holding all 242 decoded frames costs about
+# 240 MB in the initrd.
+
+Window.SetBackgroundTopColor(0.086, 0.094, 0.114);
+Window.SetBackgroundBottomColor(0.086, 0.094, 0.114);
+
+global.size = 512;
+# The mark's base line inside a frame, in sprite pixels.
+global.base = 351;
+global.fps_ratio = 30 / 50;
+
+global.assemble_frames = 36;
+global.dim_frames = 15;
+global.ascent_frames = 101;
+global.glint_frames = 90;
+
+global.center_x = Window.GetX() + Window.GetWidth() / 2;
+global.center_y = Window.GetY() + Window.GetHeight() / 2;
+
+global.mark = Sprite();
+global.mark.SetZ(10);
+global.mark_y = global.center_y - global.size / 2;
+global.mark.SetPosition(global.center_x - global.size / 2, global.mark_y, 10);
+
+global.shown = "";
+
+fun pad3(n) {
+  if (n < 10) return "00" + n;
+  if (n < 100) return "0" + n;
+  return "" + n;
+}
+
+fun show(phase, n) {
+  local.name = phase + "/frame-" + pad3(n) + ".png";
+  if (local.name != global.shown) {
+    global.mark.SetImage(Image(local.name));
+    global.shown = local.name;
+  }
+}
+
+fun mode_is_shutdown() {
+  local.mode = Plymouth.GetMode();
+  return local.mode == "shutdown" || local.mode == "reboot";
+}
+
+# Boot state. `phase` is "intro" while assemble and dim play, then "ascent".
+# `prompt` is true while a passphrase or question is on screen.
+global.tick = 0;
+global.phase = "intro";
+global.prompt = 0;
+global.ascent_target = 0;
+global.ascent_shown = 0;
+global.prompt_tick = 0;
+
+fun refresh_callback() {
+  local.f = Math.Int(global.tick * global.fps_ratio);
+  global.tick++;
+
+  if (mode_is_shutdown()) {
+    # Assemble in reverse, then hold on the empty first frame.
+    local.n = Math.Max(global.assemble_frames - 1 - local.f, 0);
+    show("1-assemble", local.n);
+    return;
+  }
+
+  if (global.prompt) {
+    local.g = Math.Int((global.tick - global.prompt_tick) * global.fps_ratio);
+    show("4-glint", local.g % global.glint_frames);
+    return;
+  }
+
+  if (global.phase == "intro") {
+    if (local.f < global.assemble_frames) {
+      show("1-assemble", local.f);
+      return;
+    }
+    local.d = local.f - global.assemble_frames;
+    if (local.d < global.dim_frames) {
+      show("2-dim", local.d);
+      return;
+    }
+    global.phase = "ascent";
+  }
+
+  # One frame per tick towards the progress target keeps the fill moving
+  # smoothly when progress jumps.
+  if (global.ascent_shown < global.ascent_target) global.ascent_shown++;
+  show("3-ascent", global.ascent_shown);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progress_callback(duration, progress) {
+  local.t = Math.Int(progress * (global.ascent_frames - 1));
+  local.t = Math.Min(Math.Max(local.t, 0), global.ascent_frames - 1);
+  if (local.t > global.ascent_target) global.ascent_target = local.t;
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Passphrase prompt. The mark moves up by 60 px and the entry field sits
+# with its centre 120 px below the mark's base.
+global.entry_image = Image("prompt/entry.png");
+global.bullet_image = Image("prompt/bullet.png");
+global.entry = Sprite(global.entry_image);
+global.entry.SetOpacity(0);
+global.bullets = [];
+global.bullet_count = 0;
+global.label = Sprite();
+global.label.SetOpacity(0);
+# The entry field is 320 px wide with 24 px rounded ends, which leaves room
+# for 11 bullets at 24 px spacing.
+global.bullet_step = 24;
+global.bullet_max = 11;
+
+fun place_prompt() {
+  local.y = global.mark_y - 60;
+  global.mark.SetY(local.y);
+  local.entry_cy = local.y + global.base + 120;
+  global.entry.SetPosition(
+    global.center_x - global.entry_image.GetWidth() / 2,
+    local.entry_cy - global.entry_image.GetHeight() / 2,
+    20);
+  global.entry.SetOpacity(1);
+  global.entry_cy = local.entry_cy;
+}
+
+fun set_label(text) {
+  if (text == "") {
+    global.label.SetOpacity(0);
+    return;
+  }
+  local.img = Image.Text(text, 0.957, 0.961, 0.969, 0.6);
+  global.label.SetImage(local.img);
+  global.label.SetPosition(
+    global.center_x - local.img.GetWidth() / 2,
+    global.entry_cy + global.entry_image.GetHeight() / 2 + 16,
+    20);
+  global.label.SetOpacity(1);
+}
+
+fun set_bullets(count) {
+  local.n = Math.Min(count, global.bullet_max);
+  for (local.i = 0; local.i < global.bullet_count; local.i++)
+    global.bullets[local.i].SetOpacity(0);
+  local.width = (local.n - 1) * global.bullet_step;
+  local.x0 = global.center_x - local.width / 2 - global.bullet_image.GetWidth() / 2;
+  local.y = global.entry_cy - global.bullet_image.GetHeight() / 2;
+  for (local.i = 0; local.i < local.n; local.i++) {
+    if (!global.bullets[local.i])
+      global.bullets[local.i] = Sprite(global.bullet_image);
+    global.bullets[local.i].SetPosition(local.x0 + local.i * global.bullet_step, local.y, 21);
+    global.bullets[local.i].SetOpacity(1);
+  }
+  global.bullet_count = Math.Max(global.bullet_count, local.n);
+}
+
+fun enter_prompt() {
+  if (!global.prompt) {
+    global.prompt = 1;
+    global.prompt_tick = global.tick;
+  }
+  place_prompt();
+}
+
+fun password_callback(prompt, bullets) {
+  enter_prompt();
+  set_label(prompt);
+  set_bullets(bullets);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun question_callback(prompt, entry) {
+  enter_prompt();
+  set_bullets(0);
+  if (entry == "") set_label(prompt);
+  else set_label(prompt + " " + entry);
+}
+Plymouth.SetDisplayQuestionFunction(question_callback);
+
+fun normal_callback() {
+  global.prompt = 0;
+  global.mark.SetY(global.mark_y);
+  global.entry.SetOpacity(0);
+  global.label.SetOpacity(0);
+  set_bullets(0);
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+# Messages from systemd and the initrd, such as an fsck in progress, sit
+# below the mark.
+global.message = Sprite();
+global.message.SetZ(20);
+global.message.SetOpacity(0);
+
+fun message_callback(text) {
+  local.img = Image.Text(text, 0.957, 0.961, 0.969, 0.6);
+  global.message.SetImage(local.img);
+  global.message.SetPosition(
+    global.center_x - local.img.GetWidth() / 2,
+    global.center_y + global.size / 2 + 24,
+    20);
+  global.message.SetOpacity(1);
+}
+Plymouth.SetDisplayMessageFunction(message_callback);
+
+fun hide_message_callback(text) {
+  global.message.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message_callback);
