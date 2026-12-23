@@ -294,6 +294,7 @@ in {
     ephemeral-root = ../modules/system/ephemeral-root.nix;
     persistence = ../modules/system/persistence.nixos.nix;
     bootloader = ../modules/system/bootloader.nix;
+    plymouth = ../modules/system/plymouth.nix;
     git = ../modules/system/git.nixos.nix;
     auto-upgrade = ../modules/system/auto-upgrade.nix;
 

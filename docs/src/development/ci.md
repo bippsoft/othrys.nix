@@ -89,6 +89,7 @@ tier reports early while the whole suite still gates what lands:
 | `eval-keyring` | The Secret Service provider each setting of `othrys.desktop.keyring` selects, the keyring written without a password, and the combinations the module refuses |
 | `eval-theme` | The palette, fonts and schemes of `othrys.theme` on hosts with no Stylix module, and what the Stylix adapter hands over and takes back |
 | `eval-wallpaper` | The wallpaper daemon's configuration for each form of `othrys.theme.wallpaper.source`, the hosts that get no daemon, and the image the Stylix adapter is handed |
+| `eval-plymouth` | The theme, console log level, initrd verbosity and kernel parameters `othrys.system.plymouth` writes for each setting of `quiet` and `theme`, the single theme definition beside the Stylix adapter, and the theme package's script and frames |
 | `eval-languages` | The binaries nixvim and VSCodium take from the language registry |
 | `eval-floorp`, `eval-rustdesk` | The Floorp and Discord settings, and what RustDesk persists and launches |
 | `eval-remmina` | Remmina's Home Manager service, the login service it leaves off unless a host turns it on, and the two directories it persists at 0700 |

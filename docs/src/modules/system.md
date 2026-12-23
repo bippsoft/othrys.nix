@@ -1,12 +1,12 @@
 # System
 
-**Platforms:** The user, the account, Nix, git, the locale, the persistence registry and the Home Manager, Stylix and secrets adapters run on NixOS and nix-darwin. The bootloader, disko, impermanence, hardening, the kernel, networking and automatic upgrades are NixOS only. See [Darwin](../architecture/darwin.md).
+**Platforms:** The user, the account, Nix, git, the locale, the persistence registry and the Home Manager, Stylix and secrets adapters run on NixOS and nix-darwin. The bootloader, the Plymouth splash, disko, impermanence, hardening, the kernel, networking and automatic upgrades are NixOS only. See [Darwin](../architecture/darwin.md).
 
 Core system modules under `othrys.system.*`, located in `modules/system/`. Each
 is toggled by its own `enable` option (except `user`, which only declares the
 identity option) and configures a fundamental part of the machine.
 
-The disk, impermanence, bootloader, and secrets modules have dedicated pages
+The disk, impermanence, bootloader, Plymouth and secrets modules have dedicated pages
 under **System Infrastructure**, and the rest are summarized here.
 
 ## Available Modules
@@ -27,6 +27,7 @@ under **System Infrastructure**, and the rest are summarized here.
 | Impermanence | `othrys.system.impermanence` | Root wipe on boot and the `old-roots` recovery tool. The bind mounts come from `nixosModules.impermanence`, which is not part of `default`, see [Impermanence](../system/impermanence.md) |
 | Disko | `othrys.system.disko` | Disk layout with LUKS and BTRFS subvolumes, exported as `nixosModules.disko` and not part of `default`, see [Disko](../system/disko.md) |
 | Bootloader | `othrys.system.bootloader` | Limine, systemd-boot or GRUB, with optional Secure Boot, see [Bootloader & Secure Boot](../system/bootloader.md) |
+| Plymouth | `othrys.system.plymouth` | Boot splash with the othrys theme and its passphrase prompt, and a quiet console, see [Plymouth Boot Splash](../system/plymouth.md) |
 | Secrets | `othrys.system.secrets` | sops-nix wiring and the manual-editing age identity, exported as `nixosModules.secrets` and `darwinModules.secrets` and not part of `default`, see [Secrets Management](../system/secrets.md) |
 | Theme | `othrys.theme` | The palette, fonts, opacity and wallpaper every module reads, see [Theming](../guides/theming.md) |
 | Stylix adapter | `othrys.system.stylix` | Stylix configured from `othrys.theme`, exported as `nixosModules.stylix` and `darwinModules.stylix` and not part of `default` |
