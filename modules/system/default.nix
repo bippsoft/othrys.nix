@@ -19,6 +19,7 @@
     ./ephemeral-root.nix
     ./persistence.nixos.nix
     ./bootloader.nix
+    ./plymouth.nix
     ./git.nixos.nix
     ./networking.nix
     ./shell

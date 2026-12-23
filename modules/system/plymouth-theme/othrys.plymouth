@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=othrys
+Description=The othrys mark assembling and filling with boot progress
+ModuleName=script
+
+[script]
+ImageDir=@out@/share/plymouth/themes/othrys/images
+ScriptFile=@out@/share/plymouth/themes/othrys/othrys.script

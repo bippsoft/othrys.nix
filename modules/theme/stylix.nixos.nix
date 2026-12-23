@@ -14,6 +14,13 @@
 }: let
   cfg = config.othrys.system.stylix;
   guiEnabled = cfg.gui.enable;
+  # With the othrys plymouth module on, its theme option owns
+  # boot.plymouth.theme. The Stylix target writes the same option, so it runs
+  # only when the module is off or its theme is "stylix", the one value both
+  # agree on.
+  stylixPlymouth =
+    !config.othrys.system.plymouth.enable
+    || config.othrys.system.plymouth.theme == "stylix";
 in {
   imports = [./stylix.nix];
 
@@ -49,8 +56,9 @@ in {
             console.enable = true;
             kmscon.enable = false;
             grub.enable = false;
+            # See stylixPlymouth above for when this target runs.
             plymouth = {
-              enable = true;
+              enable = stylixPlymouth;
               logoAnimated = true;
             };
             gtk.enable = guiEnabled;
