@@ -223,7 +223,7 @@ a typo'd input name used to surface much later as a missing sops file.
 
 | Namespace | Covers |
 |---|---|
-| `othrys.system.*` | Identity, locale, Nix settings, kernel, systemd-networkd, bootloader, [disko](https://github.com/nix-community/disko) with LUKS and BTRFS, [impermanence](https://github.com/nix-community/impermanence), persistence, [sops-nix](https://github.com/Mic92/sops-nix) secrets, git, shells, unattended upgrades |
+| `othrys.system.*` | Identity, locale, Nix settings, kernel, systemd-networkd, bootloader, Plymouth boot splash, [disko](https://github.com/nix-community/disko) with LUKS and BTRFS, [impermanence](https://github.com/nix-community/impermanence), persistence, [sops-nix](https://github.com/Mic92/sops-nix) secrets, git, shells, unattended upgrades |
 | `othrys.theme.*` | One base16 palette, fonts, opacity and wallpaper that every module reads, with named schemes a host can extend and an optional [Stylix](https://github.com/nix-community/stylix) adapter |
 | `othrys.desktop.*` | [Hyprland](https://hyprland.org) through [UWSM](https://github.com/Vladimir-csp/uwsm), [niri](https://github.com/YaLTeR/niri), the [ashell](https://github.com/MalpenZibo/ashell) status bar, the [Vicinae](https://github.com/vicinaehq/vicinae) launcher, greetd login, a Secret Service keyring, idle policy, night light |
 | `othrys.hardware.*` | CPU microcode and firmware, NVIDIA with PRIME offload and shader-cache tuning, PipeWire audio, WiFi and Bluetooth, laptop profiles, USB, webcam, pen tablets, ntsync, SMART, UPS, scanners |
