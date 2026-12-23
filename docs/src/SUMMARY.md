@@ -19,6 +19,7 @@ ______________________________________________________________________
 - [Disko (Disk Partitioning)](./system/disko.md)
 - [Impermanence](./system/impermanence.md)
 - [Bootloader & Secure Boot](./system/bootloader.md)
+- [Plymouth Boot Splash](./system/plymouth.md)
 - [Secrets Management](./system/secrets.md)
 - [WSL](./system/wsl.md)
 

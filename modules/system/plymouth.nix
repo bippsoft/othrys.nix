@@ -28,6 +28,7 @@
     '';
   };
 in {
+  # ANCHOR: plymouth-options
   options.othrys.system.plymouth = {
     enable = lib.mkEnableOption "the Plymouth boot splash";
 
@@ -58,6 +59,7 @@ in {
       '';
     };
   };
+  # ANCHOR_END: plymouth-options
 
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {

@@ -20,7 +20,7 @@ A reusable NixOS module library of composable, opt-in modules under a unified `o
 ## How This Book Is Organized
 
 - **Architecture.** How the flake and modules fit together, and the contract a consuming flake must satisfy.
-- **System Infrastructure.** Disk partitioning, impermanence, bootloader, secrets.
+- **System Infrastructure.** Disk partitioning, impermanence, bootloader, boot splash, secrets.
 - **Module Reference.** One page per module category with options and code snippets.
 - **Guides.** Step-by-step walkthroughs for common tasks.
 - **Development.** Dev shells, CI, linting.
