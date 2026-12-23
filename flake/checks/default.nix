@@ -1521,6 +1521,14 @@
         inherit hostConfig mkExpectations rejectedWith bootBase functioningHost stylixModules;
       };
 
+      # What the plymouth module writes into boot.plymouth, the console and
+      # the kernel command line, beside the Stylix adapter and without it,
+      # and the theme package it builds (see ./plymouth-eval.nix).
+      eval-plymouth = import ./plymouth-eval.nix {
+        inherit (inputs.nixpkgs) lib;
+        inherit pkgs hostConfig hostEval mkExpectations bootBase stylixModules;
+      };
+
       # Every conflict and dependency assertion that takes two modules or
       # two options to fire (see ./pairs.nix).
       eval-pairs = import ./pairs.nix {inherit impermanenceModules hostConfig mkExpectations rejectedWith bootBase functioningHost secretsModules;};
