@@ -88,14 +88,14 @@
       python = pkgs.mkShell {
         name = "python-dev";
         packages = with pkgs; [
-          python312
-          python312Packages.pip
-          python312Packages.virtualenv
+          python3
+          python3Packages.pip
+          python3Packages.virtualenv
           poetry
-          python312Packages.black
-          python312Packages.pylint
-          python312Packages.pytest
-          python312Packages.python-lsp-server
+          python3Packages.black
+          python3Packages.pylint
+          python3Packages.pytest
+          python3Packages.python-lsp-server
         ];
       };
 
